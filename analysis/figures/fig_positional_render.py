@@ -25,5 +25,5 @@ for col, name in [('s100', 'sigma'), ('e100', 'mae')]:
     cmd.alter('base', 'b=0')
     for r in k.itertuples(): cmd.alter(f'base and resi {r.resi_pdb}', f'b={getattr(r, col):.3f}')
     cmd.spectrum('b', 'blue_white_red', 'base', minimum=0, maximum=100)
-    cmd.png(f'fig_positional_render_{name}.png', width=2800, height=2400, dpi=600, ray=1)
+    cmd.png(f'parts/fig_positional_render_{name}.png', width=2800, height=2400, dpi=600, ray=1)
 print('rendered', lo, hi)

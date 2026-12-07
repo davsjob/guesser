@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
-# Regenerate every analysis table, key-number JSON and manuscript figure from the data folder.
+# Regenerate every analysis table, key-number JSON and paper figure (Figs. 1-5, Extended Data Figs. 1-6, Table 1)
+# from the data folder.
 #   GUESSER_DATA=/path/to/data bash analysis/run_all.sh        (about 1 h on a laptop; the MegaScale H5 is 6.7 GB)
-# Outputs go to $GUESSER_RESULTS (default: results/). Needs numpy, pandas, scipy, h5py, matplotlib,
-# seaborn, scikit-learn; the structure render of Fig. 8b also uses PyMOL.
+# Outputs go to $GUESSER_RESULTS (default: results/); the paper items are copied to results/paper/. Needs numpy, pandas,
+# scipy, h5py, matplotlib, seaborn, scikit-learn and pillow; the structure renders also use PyMOL (without it, the renders
+# in analysis/figures/assets/ are used) and the editable Fig. 1 PPTX uses python-pptx (skipped without it). The figures
+# are laid out for Arial; another sans-serif font is used if Arial is not installed.
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PY=${PYTHON:-python}
@@ -27,12 +30,11 @@ for s in deepdive_feature_direction deepdive_attribution_mechanisms deepdive_com
          deepdive_uncertainty_attribution deepdive_structure_checks deepdive_epistasis_route \
          deepdive_reverse_antisymmetry deepdive_uq_structure deepdive_protein_flagging \
          protein_flagging_intra_pooled protein_flagging_intra_thresholds \
-         epi_pair_distances deepdive_epistasis_distance deepdive_doubles_error_distance \
-         fig_epistasis_3panel fig_epistasis_nature; do
+         epi_pair_distances deepdive_epistasis_distance deepdive_doubles_error_distance; do
     echo "--- $s"; $PY "$s.py"
 done
 
-step "3. audits: attribution-section checks, selective prediction, uncertainty measures (Table 2)"
+step "3. audits: attribution-section checks, selective prediction, uncertainty measures per benchmark"
 cd "$HERE/audits/verify_attribution_section"
 for s in part_a_mu part_a2_dssp part_b_sigma part_c_doubles_limits part_d_predbins part_e_table23 part_f_doubles_predbins; do
     echo "--- $s"; $PY "$s.py"
@@ -44,38 +46,58 @@ for s in binned_selective_prediction uq_measures_benchmarks; do
     echo "--- $s"; $PY "$HERE/audits/$s.py"
 done
 
-step "4. manuscript figures (working directory: $RES/figures)"
+step "4. figures (working directory: $RES/figures)"
 cd "$RES/figures"
-export PYTHONPATH="$HERE/figures${PYTHONPATH:+:$PYTHONPATH}"
 F="$HERE/figures"
-$PY "$F/build_uq_cache.py"
-$PY "$F/uq_metrics.py"
+A="$RES/attribution"; AU="$RES/audits"
+PRED=$($PY -c "import sys; sys.path.insert(0, '$HERE'); import paths; print(paths.PRED_DIR)")
+mkdir -p data parts extended_data
+echo "--- inputs"
+$PY "$F/build_uq_cache.py"                              # data/mega_test_uq.csv, mega_val_uq.csv
+$PY "$F/uq_metrics.py"                                  # AUCO / ENCE key numbers
 $PY "$F/uq_numbers_intra.py"
-mkdir -p fig1_parts; $PY "$F/fig1_extract_ig.py"
-if $PY -c "import pymol" 2>/dev/null; then $PY "$F/fig1_render_structure.py"; else cp "$F/assets/2k5h_L74.png" "$F/assets/2k5h_L74_nodes.csv" fig1_parts/; fi
-$PY "$F/fig1_overview_AB.py"                   # Fig. 1
-$PY "$F/fig_performance_calibration.py"        # Fig. 2 and Fig. 4
-# Fig. 3 figure_epistasis_nature was written in step 2 (attribution/fig_epistasis_nature.py)
-$PY "$F/figS4_selective_prediction.py"         # Fig. 5
-$PY "$F/figS5_protein_flagging.py"             # Fig. 7
-$PY "$F/positional_csvs.py" ""                 # Fig. 8 (per-position data)
-mkdir -p positional_parts; (cd positional_parts && $PY "$F/positional_parts/parts_a.py" && $PY "$F/positional_parts/parts.py")
-if $PY -c "import pymol" 2>/dev/null; then $PY "$F/fig_positional_render.py"; else echo "PyMOL not installed: skipping the 2K5H render (Fig. 8b)"; fi
-[ -f fig_positional_render_sigma.png ] && $PY "$F/assemble_per_position.py" || echo "skipping Fig. 8 assembly (no render)"
-$PY "$F/fig_selection_data.py"                 # Fig. 6
-$PY "$F/fig_selection_bars.py" data/figure_selection_numbers.csv .
-$PY "$F/fig4_rules_trust.py"                   # Fig. 9
+$PY "$F/fig_selection_data.py"                          # data/figure_selection_numbers.csv
+$PY "$F/selection_bootstrap.py"                         # data/fig4_selection_bootstrap.csv
+$PY "$F/epistasis_numbers.py"                           # data/epistasis_fig_key_numbers.json, _per_protein_ranking.csv
+$PY "$F/positional_csvs.py" ""                          # data/positional_intra_megascale_v2.csv, positional_2k5h_intra.csv
+$PY "$F/sd_coverage_curves.py" "$PRED" "$AU/binned_selective_prediction/coverage_curves.csv" data/coverage_curves_with_sd.csv
+$PY "$F/fig1_extract_ig.py"                             # data/2k5h_pos40_ig.npz
+$PY "$F/recompute_numbers.py"                           # data/recomputed_numbers.json, positional_g0_vs_mae.csv
+$PY "$F/ed6_volume_share.py"                            # data/ed6_volume_share.json
+if $PY -c "import pymol" 2>/dev/null; then
+    $PY "$F/fig1_render_structure.py"                   # parts/2k5h_L74_r2.png
+    $PY "$F/fig_positional_render.py"                   # parts/fig_positional_render_{sigma,mae}.png
+else
+    echo "PyMOL not installed: using the renders in analysis/figures/assets/"
+    cp "$F/assets/2k5h_L74_r2.png" "$F/assets/fig_positional_render_sigma.png" "$F/assets/fig_positional_render_mae.png" parts/
+fi
+echo "--- main figures"
+$PY "$F/fig1_build.py"                                                                  # Fig. 1
+$PY "$F/fig2_accuracy_epistasis.py" "$PRED" .                                           # Fig. 2
+$PY "$F/fig3_calibration_rejection.py" "$PRED" "$AU/binned_selective_prediction/coverage_curves.csv" .   # Fig. 3
+$PY "$F/fig4_variant_protein_position.py" data/figure_selection_numbers.csv "$A/deepdive_protein_flagging/per_protein_N15.csv" \
+    parts data/fig4_selection_bootstrap.csv .                                           # Fig. 4
+$PY "$F/fig5_rules.py" .                                                                # Fig. 5
+echo "--- Extended Data figures"
+$PY "$F/ed_fig1_additivity.py" extended_data
+$PY "$F/ed_fig2_ablations.py" extended_data
+$PY "$F/ed_fig3_sigma_vs_ensemble_sd.py" "$PRED" data/coverage_curves_with_sd.csv extended_data
+$PY "$F/ed_fig4_selective_sweeps.py" "$AU/binned_selective_prediction/per_bin.csv" data/figure_selection_numbers.csv extended_data
+$PY "$F/ed_fig5_position_protein_diagnostics.py" extended_data
+$PY "$F/ed_fig6_doubles_packing_locality.py" extended_data
 
-step "5. tables and the manuscript figures under their paper names"
-$PY "$HERE/tables/table1_benchmarks.py"        # Table 1 and Table S3
+step "5. Table 1 and the paper items under their paper names"
+$PY "$HERE/tables/table1_benchmarks.py"                 # Table 1 (GUESSER columns) and the per-assay DMS table
 P="$RES/paper"; mkdir -p "$P"
 cp "$RES/tables/table1_benchmarks.csv" "$P/Table_1.csv"
-cp "$RES/audits/uq_measures_benchmarks/table.csv" "$P/Table_2.csv"
-cp "$RES/tables/table_s3_dms.csv" "$P/Table_S3.csv"
-cp "$RES/attribution/deepdive_protein_flagging/intra_thresholds.json" "$P/Table_S4.json"
-for pair in 1:fig1_overview_AB 2:figure_1_nature_performance 3:figure_epistasis_nature 4:figure_2_uncertainty_calibration \
-            5:figS4_selective_prediction 6:figure_selection 7:figS5_protein_flagging 8:figure_per_position 9:fig4_rules_trust; do
-    n=${pair%%:*}; f=${pair#*:}
-    for e in pdf png; do [ -f "$RES/figures/$f.$e" ] && cp "$RES/figures/$f.$e" "$P/Figure_$n.$e"; done
+n=1
+for f in fig1_overview fig2_accuracy_epistasis fig3_calibration_rejection fig4_variant_protein_position fig5_rules; do
+    for e in pdf png; do cp "$RES/figures/$f.$e" "$P/Figure_$n.$e"; done; n=$((n + 1))
 done
-echo; echo "done: results in $RES (manuscript figures and tables in $RES/paper)"
+n=1
+for f in ed_fig1_additivity ed_fig2_ablations ed_fig3_sigma_vs_ensemble_sd ed_fig4_selective_sweeps \
+         ed_fig5_position_protein_diagnostics ed_fig6_doubles_packing_locality; do
+    for e in pdf png; do cp "$RES/figures/extended_data/$f.$e" "$P/Extended_Data_Figure_$n.$e"; done; n=$((n + 1))
+done
+[ -f "$RES/figures/fig1_overview.pptx" ] && cp "$RES/figures/fig1_overview.pptx" "$P/Figure_1.pptx"
+echo; echo "done: results in $RES (paper figures and Table 1 in $RES/paper; text-overlap check in $RES/figures/data/overlap_report.json)"

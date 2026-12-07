@@ -22,7 +22,7 @@ Sign convention: ΔΔG > 0 is destabilizing (kcal mol⁻¹).
 * **Local graphs.** Residues with atoms within 9 Å of the Cα of a mutated residue form the
   graph; residues whose Cα atoms are within 9 Å are connected by edges carrying distance and
   side-chain orientation. Each node has 23 features: 11 amino-acid descriptors, SASA and 11
-  MadraX energy terms (Table S2). Wild-type and mutant graphs share the topology and differ
+  MadraX energy terms (node-feature table in the Supplementary Information). Wild-type and mutant graphs share the topology and differ
   only in node features. Double mutants with overlapping neighbourhoods form one graph;
   distant ones form two disconnected components.
 * **Graph encoder.** For each residue, the wild-type features and the mutation-induced
@@ -99,7 +99,7 @@ predictions and the raw (ν, α, β).
 
 ## Training
 
-`guesser train` reproduces one ensemble member with the settings of Table S1: four GATv2 layers
+`guesser train` reproduces one ensemble member with the settings of the training-parameter table (Supplementary Information): four GATv2 layers
 of width 256 with four heads, dropout 0.2, AdamW (learning rate 10⁻⁴, weight decay 10⁻⁴,
 cosine annealing over 100 epochs), batch size 128, evidential regularizer weight 0.05
 annealed from 0 over the first 30 epochs, antisymmetry weight λ_anti = 1.0, and early stopping
@@ -121,9 +121,9 @@ guesser explain --dataset graphs/s669.pt --weight_file weights/guesser_S42.pt --
 guesser merge-explanations --seed_files "out/s669_S*_raw_data.pt" --out_prefix out/s669 --save_h5
 ```
 
-The ablations of Table S5 use the same command with one change each (seeds 42–45):
+The ablations of Extended Data Fig. 2 use the same command with one change each (seeds 42–45):
 
-| Table S5 configuration | change |
+| ablation | change |
 | --- | --- |
 | Singles only | `--mutation_type single` |
 | MadraX features only | `--feature_set madrax_only` |
@@ -143,25 +143,25 @@ structures (layout in [`analysis/paths.py`](analysis/paths.py)). Then:
 GUESSER_DATA=/path/to/data bash analysis/run_all.sh
 ```
 
-This writes every figure and table to `results/paper/` under the manuscript's numbering
-(`Figure_1` … `Figure_9`, `Table_1`, `Table_2`, `Table_S3`, `Table_S4`), with the
-intermediate tables and key numbers of each analysis in `results/`.
+This writes the paper's figures and Table 1 to `results/paper/` (`Figure_1` … `Figure_5`,
+`Extended_Data_Figure_1` … `Extended_Data_Figure_6`, `Table_1`), with the intermediate tables
+and key numbers of each analysis in `results/`.
 
-| in the paper | script |
+| in the paper | script (in `analysis/`) |
 | --- | --- |
-| Fig. 1 Overview of GUESSER | `analysis/figures/fig1_overview_AB.py` |
-| Fig. 2 Performance on the MegaScale test sets and across benchmarks | `analysis/figures/fig_performance_calibration.py` |
-| Fig. 3 Non-additivity of double mutants | `analysis/attribution/fig_epistasis_3panel.py`, `fig_epistasis_nature.py` |
-| Fig. 4 Calibration and error ranking of the uncertainty | `analysis/figures/fig_performance_calibration.py` |
-| Fig. 5 Error rejection among predictions of similar size | `analysis/audits/binned_selective_prediction.py`, `analysis/figures/figS4_selective_prediction.py` |
-| Fig. 6 Choosing predicted neutral and stabilizing variants | `analysis/figures/fig_selection_data.py`, `fig_selection_bars.py` |
-| Fig. 7 Protein-level uncertainty | `analysis/attribution/deepdive_protein_flagging.py`, `analysis/figures/figS5_protein_flagging.py` |
-| Fig. 8 Error-prone positions within a protein | `analysis/figures/positional_csvs.py`, `positional_parts/`, `fig_positional_render.py`, `assemble_per_position.py` |
-| Fig. 9 Burial-dependent rules and their uncertainty | `analysis/figures/fig4_rules_trust.py` |
-| Table 1, Table S3 | `analysis/tables/table1_benchmarks.py` |
-| Table 2 | `analysis/audits/uq_measures_benchmarks.py` |
-| Table S4 | `analysis/attribution/protein_flagging_intra_thresholds.py` |
-| Attribution results (Section 3.7) | `analysis/attribution/` and `analysis/audits/verify_attribution_section/` |
+| Fig. 1 Overview of GUESSER | `figures/fig1_build.py` |
+| Fig. 2 Predictive accuracy and close-contact epistasis | `figures/fig2_accuracy_epistasis.py` (numbers: `figures/epistasis_numbers.py`) |
+| Fig. 3 Calibration and error rejection | `figures/fig3_calibration_rejection.py` (curves: `audits/binned_selective_prediction.py`) |
+| Fig. 4 Uncertainty across variants, proteins and positions | `figures/fig4_variant_protein_position.py` (inputs: `figures/fig_selection_data.py`, `selection_bootstrap.py`, `attribution/deepdive_protein_flagging.py`, `figures/positional_csvs.py`, `fig_positional_render.py`) |
+| Fig. 5 Burial-dependent rules and attribution of confidence | `figures/fig5_rules.py` (inputs: `attribution/deepdive_uncertainty_attribution.py`, `deepdive_attribution_mechanisms.py`) |
+| Extended Data Fig. 1 Additivity of double mutants | `figures/ed_fig1_additivity.py` |
+| Extended Data Fig. 2 Component ablations | `figures/ed_fig2_ablations.py` |
+| Extended Data Fig. 3 σ_e versus the ensemble spread | `figures/ed_fig3_sigma_vs_ensemble_sd.py` (curves: `figures/sd_coverage_curves.py`) |
+| Extended Data Fig. 4 Within-bin error rejection and selection sweeps | `figures/ed_fig4_selective_sweeps.py` |
+| Extended Data Fig. 5 Protein- and position-level diagnostics | `figures/ed_fig5_position_protein_diagnostics.py` (numbers: `figures/recompute_numbers.py`) |
+| Extended Data Fig. 6 Packing in doubles and locality of attributions | `figures/ed_fig6_doubles_packing_locality.py` (CI: `figures/ed6_volume_share.py`) |
+| Table 1 (GUESSER columns) | `tables/table1_benchmarks.py` |
+| Attribution results | `attribution/` and `audits/verify_attribution_section/` |
 
 See [`analysis/README.md`](analysis/README.md) for the individual analyses. A released
 explanation file can be read on its own with `guesser.explain.h5.ExplanationFile` (numpy and

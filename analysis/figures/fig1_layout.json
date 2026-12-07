@@ -1,0 +1,69 @@
+{
+ "_note": "Fig. 1 layout, round 3. All values in mm from the figure's top-left corner. Slots are where each component is drawn (fig1_lib.py); letters are 8 pt bold Arial, anchored at their top-left. Built by fig1_build.py into fig1_overview.pdf/png (matplotlib) and fig1_overview.pptx (python-pptx).",
+ "width": 180.0,
+ "height": 152.3,
+ "margin": 3.0,
+ "gutter": 4.0,
+ "letters": {
+  "A": [
+   3.0,
+   3.0
+  ],
+  "B": [
+   3.0,
+   66.76
+  ],
+  "C": [
+   3.0,
+   94.98
+  ],
+  "D": [
+   64.56,
+   94.98
+  ]
+ },
+ "components": {
+  "structure": {
+   "x": 7.0,
+   "y": 3.0,
+   "w": 26.0,
+   "h": 48.0
+  },
+  "pipeline": {
+   "x": 33.0,
+   "y": 3.0,
+   "w": 112.9,
+   "h": 48.0
+  },
+  "outputs": {
+   "x": 145.9,
+   "y": 3.0,
+   "w": 31.1,
+   "h": 48.0
+  },
+  "ig": {
+   "x": 7.0,
+   "y": 51.0,
+   "w": 170.0,
+   "h": 12.0
+  },
+  "bcases": {
+   "x": 7.0,
+   "y": 66.76,
+   "w": 170.0,
+   "h": 24.5
+  },
+  "heatmaps": {
+   "x": 7.0,
+   "y": 94.98,
+   "w": 53.6,
+   "h": 54.5
+  },
+  "bars": {
+   "x": 68.56,
+   "y": 94.98,
+   "w": 108.44,
+   "h": 54.5
+  }
+ }
+}

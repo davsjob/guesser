@@ -1,4 +1,4 @@
-"""Table 1 (GUESSER columns) and Table S3: accuracy of the eight-model ensemble on every benchmark.
+"""Table 1 (GUESSER columns) and the per-assay DMS table: accuracy of the eight-model ensemble on every benchmark.
 
 Forward mutations; the prediction is the mean of the members' mu. For the six double-mutant deep
 mutational scans only the Spearman correlation with the measured fitness is reported.

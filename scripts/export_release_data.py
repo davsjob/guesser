@@ -54,7 +54,7 @@ GRAPHS = {"megascale_train": "train_physchem_v1.pt", "megascale_val": "val_physc
           "fireprot_hf": "fireprot_HF/fp_hf_cache_physchem_v1.pt", "ptmul_d": "ptmul_d/ptmul_cache_physchem_v1.pt"}
 for _uid in ("GFP_AEQVI", "D7PM05_CLYGR", "Q6WV12_9MAXI", "Q8WTC7_9CNID", "HIS7_YEAST", "RASK_HUMAN"):
     GRAPHS["dms_" + _uid] = f"double_dms/DMS/{_uid}_cache_physchem_v1.pt"
-# ablation run folders (cluster ablations/runs/<name>) -> names used by analysis/tables/ablation_table.py
+# ablation run folders (cluster ablations/runs/<name>) -> names used by analysis/tables.py
 ABLATIONS = {"clean_hero": "full", **{f"clean_{n}": n for n in (
     "no_madrax", "singles_only", "madrax_only", "no_physics", "no_epistasis", "edl_0.01", "edl_0.1", "edl_1.0",
     "radius_7", "radius_11", "radius_13", "radius_15")}}

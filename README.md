@@ -97,26 +97,20 @@ GUESSER_DATA=/path/to/data bash analysis/run_all.sh
 ```
 
 (about 1 h on a laptop). The paper's items are written to `results/paper/` under their paper
-names (Figure_1 … Figure_5, Extended_Data_Figure_1 … 6, Table_1, Supplementary_Table_S3/S5/S6).
-The script behind each item:
+names (Figure_1 … Figure_5, Extended_Data_Figure_1 … 6, Table_1, Supplementary_Table_S3 … S7), with
+`key_numbers.json` for the numbers quoted in the text. The script behind each item:
 
 | paper | script in `analysis/` |
 | --- | --- |
-| Fig. 1 | `figures/fig1_build.py` |
-| Fig. 2 | `figures/fig2_accuracy_epistasis.py` |
-| Fig. 3 | `figures/fig3_calibration_rejection.py` |
-| Fig. 4 | `figures/fig4_variant_protein_position.py` |
-| Fig. 5 | `figures/fig5_rules.py` |
-| Extended Data Figs. 1–6 | `figures/ed_fig1_additivity.py` … `figures/ed_fig6_doubles_packing_locality.py` |
-| Table 1, Supplementary Table S3 | `tables/table1_benchmarks.py` |
-| Supplementary Table S4 | `attribution/protein_flagging_intra_thresholds.py` |
-| Supplementary Table S5, Extended Data Fig. 2 numbers | `tables/ablation_table.py` |
-| Supplementary Table S6 | `tables/table_s6_uq_measures.py` |
-| Supplementary Table S7 | `audits/verify_attribution_section/part_e_table23.py` |
+| Figs. 1–5 | `fig1.py` … `fig5.py` |
+| Extended Data Figs. 1–6 | `extended_data.py` |
+| Table 1, Supplementary Tables S3–S7 | `tables.py` |
+| numbers quoted in the text | `key_numbers.py` |
+| attribution tables and numbers (inputs of the above) | `attributions.py` |
 
 Supplementary Tables S1 and S2 are the defaults of `guesser train` (`guesser/training.py`) and
 the feature definitions (`guesser/features.py`). [analysis/README.md](analysis/README.md)
-describes each analysis and its inputs.
+describes the scripts and the definitions they share.
 
 **2. Retraining from the structures.** With MadraX installed (`.[structures]`):
 

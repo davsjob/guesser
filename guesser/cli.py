@@ -125,7 +125,7 @@ def main(argv=None):
     t.add_argument("--device", default=None)
     t.add_argument("--order", default=None,
                    help="order file (pdb, mutation, occurrence, ddg) to train in; "
-                        "data/order/megascale_train_order.csv reproduces the released members' order")
+                        "training/megascale_train_order.csv reproduces the released members' order")
     from .training import TrainConfig
     for f in dataclasses.fields(TrainConfig):
         kind = {"int": int, "float": float, "str": str, "bool": lambda s: s.lower() in ("1", "true", "yes")}[f.type if isinstance(f.type, str) else f.type.__name__]

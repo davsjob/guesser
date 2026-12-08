@@ -38,7 +38,7 @@ deposit. Checks marked ✓ were run before release (December 2026).
 
 - **Retraining order.** Mini-batch shuffling follows the order of the training list. A rebuilt list
   is grouped by structure, while the released members were trained in the order of the original
-  cluster cache. `guesser train --order $GUESSER_DATA/order/megascale_train_order.csv` restores that
+  cluster cache. `guesser train --order training/megascale_train_order.csv` restores that
   order (`guesser/order.py`; repeated measurements of one mutation are matched by their ΔΔG).
   Without it the run is equally valid but draws different batches.
 - **GPU nondeterminism.** A retrained member agrees with the released one to within seed-level

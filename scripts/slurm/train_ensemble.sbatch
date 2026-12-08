@@ -7,8 +7,8 @@
 # are the settings of the released model.
 set -euo pipefail
 TRAIN=${TRAIN:-graphs/train_r9.pt}; VAL=${VAL:-graphs/val_r9.pt}; OUT=${OUT:-runs/guesser}
-# training order of the released members (data deposit); set ORDER= to train in file order
-ORDER=${ORDER-${GUESSER_DATA:-data}/order/megascale_train_order.csv}
+# training order of the released members (shipped in the repo); set ORDER= to train in file order
+ORDER=${ORDER-training/megascale_train_order.csv}
 mkdir -p "$OUT"
 run() { CUDA_VISIBLE_DEVICES=$1 guesser train --train "$TRAIN" --val "$VAL" --seed "$2" \
             --out-dir "$OUT" --name "guesser_S$2" ${ORDER:+--order "$ORDER"} > "$OUT/train_S$2.log" 2>&1; }

@@ -5,7 +5,7 @@ research folders of the paper's runs. Run once by the authors; users download th
 
     python scripts/export_release_data.py --preds clean_hero_preds --expl explanations_v2_clean_hero \
         --singles megascale_singles_lookup.json --pdb_meta pdb_metadata_cache.json \
-        --megascale_pdb Megascale/pdb --inputs mut_gnn --ablation_runs mut_gnn/ablations/runs --order megascale_train_order.csv \
+        --megascale_pdb Megascale/pdb --inputs mut_gnn --ablation_runs mut_gnn/ablations/runs \
         [--graphs mut_gnn/ablations/graphs_clean/r9] --out data [--link]
 
 Layout written (GUESSER_DATA):
@@ -19,8 +19,6 @@ Layout written (GUESSER_DATA):
                                                      were built from (INPUTS below; MegaScale: inputs/megascale_pdb/)
     ablations/<config>/<dataset>_predictions_S<seed>.csv   Table S5 / Extended Data Fig. 2 runs (13 configs, seeds 42-45)
     training_logs/guesser_S<seed>_{train.log,epoch_log.csv}  the eight released members
-    order/megascale_train_order.csv                  training order of the released members (guesser train --order),
-                                                     written on the cluster by scripts/dump_graph_order.py
     graphs/<dataset>_r9.pt                           (optional) the graph pairs used for training and evaluation;
                                                      retraining from them skips MadraX
 --link makes symlinks instead of copies (for a local check).
@@ -78,7 +76,6 @@ def main():
     ap.add_argument("--pdb_checks", nargs="+", default=[], help="wwPDB files with HELIX/SHEET records (1pse, 1tuc, 2k5h)")
     ap.add_argument("--inputs", help="cluster project root holding the tables and structures in INPUTS")
     ap.add_argument("--ablation_runs", help="cluster ablations/runs folder (ablation predictions, training logs)")
-    ap.add_argument("--order", help="megascale_train_order.csv from scripts/dump_graph_order.py")
     ap.add_argument("--graphs", help="cluster data view with the r = 9 A graph caches (ablations/graphs_clean/r9)")
     ap.add_argument("--out", required=True)
     ap.add_argument("--link", action="store_true")
@@ -127,9 +124,6 @@ def main():
             for f in glob.glob(os.path.join(seed_dir, "*_epoch_log.csv")):
                 put(f, os.path.join(a.out, "training_logs", f"guesser_S{s}_epoch_log.csv"), a.link)
         print("ablation predictions and training logs")
-    if a.order:
-        put(a.order, os.path.join(a.out, "order", "megascale_train_order.csv"), a.link)
-        print("training order")
     if a.graphs:
         for ds, rel in GRAPHS.items():
             f = os.path.join(a.graphs, rel)

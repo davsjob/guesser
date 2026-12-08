@@ -63,9 +63,16 @@ rebuild, use 0.0.5.
 - ✓ **Figures.** From a fresh clone and the data deposit, `analysis/run_all.sh` regenerates
   Figs. 1–4 and Extended Data Figs. 1–6 pixel-identical to the paper's; Fig. 5 differs only by one
   pixel of crop width.
-- ✓ **Tables.** Table 1, Supplementary Tables S3 and S5 match the paper in every cell.
-  Supplementary Table S6 matches in every cell but one rounding difference: S669 ρ(σ_e, |error|)
-  is 0.18497 (0.18 to two decimals), shown as 0.19 in the paper.
+- ✓ **Tables.** `analysis/tables.py` writes Table 1 and Supplementary Tables S3–S7; all match the
+  paper in every cell but one rounding difference in S6: S669 ρ(σ_e, |error|) is 0.18497 (0.18 to
+  two decimals), shown as 0.19 in the paper.
+- ✓ **Text numbers.** `analysis/key_numbers.py` writes every number the text and captions quote
+  that no figure or table prints (`results/paper/key_numbers.json`, about 120 entries). All match
+  the paper except six last-digit differences: singles MAE 0.5445 (0.55 in the text), the upper CI
+  bound of the FireProt-HF top-5 paired difference −10.8 (−10), the upper CI bound of the < 6 Å
+  partial ρ 0.485 (0.49), polar solvation with charge introduced +0.60 / −0.01 (+0.59 / −0.02) and
+  ρ(g, log σ_e) for doubles 0.991 (0.990). The training-set counts and the S669 homolog count come
+  from data outside the deposit and are not recomputed.
 
 ## Things to know
 

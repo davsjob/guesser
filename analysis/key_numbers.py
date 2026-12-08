@@ -1,5 +1,5 @@
 """Every number quoted in the paper text and captions that no figure or table prints, written to
-results/paper/key_numbers.json as {label: value} (rounded to 4 decimals; counts as integers; ranges and CIs as lists).
+results/paper/key_numbers.json as {label: value} (rounded to 6 decimals, so the printed 2- or 3-decimal value is unambiguous; counts as integers; ranges and CIs as lists).
 Reads the ensemble predictions and the outputs of attributions.py, fig1-4.py, extended_data.py and tables.py, so it runs
 last. Not reproduced here: the training-set counts (186,617 singles, 85,253 doubles) and the S669 homolog statistics,
 which come from the training data and not from the deposited predictions."""
@@ -20,7 +20,7 @@ def put(label, v):
     elif isinstance(v, (int, np.integer)):
         v = int(v)
     elif v is not None:
-        v = round(float(v), 4)
+        v = round(float(v), 6)
     if label is not None:
         N[label] = v
     return v

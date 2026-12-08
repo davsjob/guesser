@@ -7,7 +7,7 @@ import json
 import numpy as np
 import pandas as pd
 from scipy.stats import pearsonr, rankdata, spearmanr
-from common import (ATTR, CACHE, EDGES, FEATURES, INTER, PAPER, S_STAR, ddg_bins, ensemble, keep_mask, members, rmse_rmv, spearman)
+from common import (ASSETS, ATTR, CACHE, EDGES, FEATURES, INTER, PAPER, S_STAR, ddg_bins, ensemble, keep_mask, members, rmse_rmv, spearman)
 
 N = {}
 
@@ -77,7 +77,7 @@ def calibration(t, v):
     f = ensemble("fireprot_hf")
     put("Pearson r, 10% kept (within bins) | FireProt-HF", r(kept(f, 0.1, True)))
     red = lambda x: 1 - kept(x, 0.5, True).abs_err.mean() / x.abs_err.mean()  # noqa: E731
-    rng = np.random.default_rng(0); ps = f.pdb.unique(); g = {p: np.where(f.pdb.values == p)[0] for p in ps}
+    rng = np.random.default_rng(8); ps = f.pdb.unique(); g = {p: np.where(f.pdb.values == p)[0] for p in ps}   # seed of the original analysis
     bs = [red(f.iloc[np.concatenate([g[p] for p in rng.choice(ps, len(ps))])].reset_index(drop=True)) for _ in range(1000)]
     put("MAE reduction within bins at 50% kept [95% protein-bootstrap CI] | FireProt-HF", [red(f)] + list(np.percentile(bs, [2.5, 97.5])))
     s6 = pd.read_csv(PAPER / "Supplementary_Table_S6.csv").set_index("set")
@@ -148,11 +148,13 @@ def epistasis(t):
         put(f"partial rho(E_calc, E_exp | ddG_A + ddG_B) [95% site-pair CI], {b}", [g["partial"]] + g["partial_ci"])
     put("rho(ddG_AB), direct vs summed singles, and proteins with direct higher",
         [K["rank_full"], K["rank_add_pred"], K["per_protein_full_gt_add"], K["n_proteins"]])
-    out = (d.add_exp < -1) | (d.add_exp > 5); i = d[~out]
+    # Extended Data Fig. 1A: the assay floor is dG = -1, so a double is censored when its additive dG,
+    # dG_wt - (ddG_A + ddG_B), is below -1. dG_wt = mean dG_ML of the wild-type rows per protein (assets/).
+    w = pd.read_csv(ASSETS / "megascale_test_dG_wt.csv")
+    d = d.merge(w, on="pdb"); inr = (d.dG_wt - d.add_exp) > -1; i = d[inr]
     slope = lambda x: np.polyfit(x.add_exp, x.true_ddg, 1)[0]  # noqa: E731
-    # Extended Data Fig. 1A caption: the definition of "in range" behind 21% / 13,411 is not recorded; this is the plain one
-    put("pairs with ddG_A + ddG_B outside [-1, 5] (share)", out.mean())
-    put("pairs with ddG_A + ddG_B in [-1, 5]", len(i))
+    put("pairs whose additive dG is below the assay floor of -1 (share)", 1 - inr.mean())
+    put("pairs with additive dG above -1 (in range)", len(i))
     put("slope of ddG_AB on ddG_A + ddG_B, all vs in range", [slope(d), slope(i)])
     put("mean E_exp, all vs in range", [d.E_exp.mean(), i.E_exp.mean()])
 

@@ -23,6 +23,7 @@ Definitions used throughout:
 - **Burial.** Relative SASA: core < 0.20, boundary 0.20–0.50, surface ≥ 0.50.
 - **Confidence intervals.** 95% protein-cluster bootstraps. Each bootstrap has a fixed seed, so reruns are identical.
 
-`assets/` holds the Fig. 1 layout and template-graph geometry, plus the structure renders used when PyMOL is not
+`assets/` holds the Fig. 1 layout and template-graph geometry, the wild-type ΔG of the 20 MegaScale-D test proteins
+(mean `dG_ML` of the wild-type rows of the MegaScale test table, for the assay-range check of Extended Data Fig. 1), and the structure renders used when PyMOL is not
 installed. Supplementary Tables S1 and S2 are the defaults of `guesser train` and the feature definitions in
 `guesser/features.py`.

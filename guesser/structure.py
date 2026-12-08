@@ -2,13 +2,26 @@
 Per-structure precomputation: residue neighbourhoods, the global CA graph, SASA, and
 MadraX per-residue energies. Logic is unchanged from the code that built the training
 graphs; only names and comments were tidied.
+
+MadraX version. The training graphs were built with MadraX 0.0.5
+(bitbucket.org/grogdrinker/madrax, commit bd247bdabd26c68c578c6da18b5c939e6bf847bf), one
+mutant per call. Our fork (github.com/davsjob/madrax) gives the same energies when PDB
+parsing is in its legacy mode, which keeps every alternate-location atom as 0.0.5 did; its
+corrected default keeps one conformer per residue and changes the energies of structures
+with alternate locations (by up to ~12 kcal/mol per term on the Ssym/PTMUL-D examples).
+The model was trained on legacy-parsed features, so GUESSER always asks for legacy parsing
+(MADRAX_LEGACY_PARSING=1; MadraX 0.0.5 ignores the variable and parses that way anyway).
 """
+import os
 import warnings
 
 import numpy as np
 import torch
 from Bio.PDB import NeighborSearch, Selection
 from torch_geometric.data import Data
+
+# Features must be parsed as in training (see the module docstring). Set before MadraX is used.
+os.environ.setdefault("MADRAX_LEGACY_PARSING", "1")
 
 try:
     import madrax
@@ -43,8 +56,9 @@ VALID_AAS = {
 def require_madrax():
     if not MADRAX_AVAILABLE:
         raise ImportError(
-            "MadraX is required to build graphs from structures: "
-            "pip install 'git+https://github.com/davsjob/madrax.git' (Linux x86-64, Python 3.7-3.12).")
+            "MadraX is required to build graphs from structures. Exact paper version (Python 3.10, any OS): "
+            "pip install 'git+https://bitbucket.org/grogdrinker/madrax.git@bd247bdabd26c68c578c6da18b5c939e6bf847bf'; "
+            "see the README, 'Building graphs', for the faster fork.")
 
 
 def run_madrax(coords, atnames, mutation_batch_list, device='cuda'):

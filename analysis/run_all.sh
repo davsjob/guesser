@@ -64,6 +64,8 @@ $PY "$F/sd_coverage_curves.py" "$PRED" "$AU/binned_selective_prediction/coverage
 $PY "$F/fig1_extract_ig.py"                             # data/2k5h_pos40_ig.npz
 $PY "$F/recompute_numbers.py"                           # data/recomputed_numbers.json, positional_g0_vs_mae.csv
 $PY "$F/ed6_volume_share.py"                            # data/ed6_volume_share.json
+$PY "$HERE/tables/ablation_table.py"                    # Table S5 and results/tables/ablation_table.csv (Extended Data Fig. 2)
+$PY "$HERE/tables/table_s6_uq_measures.py"              # Table S6
 if $PY -c "import pymol" 2>/dev/null; then
     $PY "$F/fig1_render_structure.py"                   # parts/2k5h_L74_r2.png
     $PY "$F/fig_positional_render.py"                   # parts/fig_positional_render_{sigma,mae}.png

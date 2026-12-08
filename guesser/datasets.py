@@ -58,6 +58,9 @@ class CoordinateNoiseDataset(Dataset):
     Clones each pair and, if use_noise, adds Gaussian noise (sigma, in A) to the CA
     coordinates and recomputes the CA-CA distance edge feature (edge_attr[:, 1]).
     With use_noise=False it only clones (used for validation and inference).
+    Graph pairs from build_graphs do not carry ca_coords, so for them (and for the training of
+    the released model) this wrapper only clones; it is kept so that the random number use of
+    the original training loop is unchanged.
     """
 
     def __init__(self, dataset, sigma=0.1, use_noise=True):

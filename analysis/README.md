@@ -53,6 +53,8 @@ The definitions used in these scripts:
 | script | role |
 | --- | --- |
 | `table1_benchmarks.py` | GUESSER columns of Table 1 (n, r, ρ, RMSE per benchmark) and ρ per DMS assay |
+| `ablation_table.py` | Supplementary Table S5: Pearson r per seed on all seven benchmarks for the full model and the 12 ablations (seeds 42-45), and the SSYM fwd + rev bias, from `ablations/` in the data folder; also read by Extended Data Fig. 2 |
+| `table_s6_uq_measures.py` | Supplementary Table S6: AUCO and Spearman ρ of σ_a, σ_e and 1/Φ, ENCE of s*σ_e, within-bin r at 50% kept, with protein-bootstrap CIs |
 
 `run_all.sh` copies Table 1 and the figures to `results/paper/` under the paper's numbering.
 

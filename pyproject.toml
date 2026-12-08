@@ -26,7 +26,8 @@ dependencies = [
 [project.optional-dependencies]
 notebook = ["jupyter", "ipykernel"]
 analysis = ["seaborn", "scikit-learn"]
-structures = ["madrax @ git+https://github.com/davsjob/madrax.git"]
+# MadraX exactly as used for the paper (Python 3.10, any OS); see README, "Building graphs"
+structures = ["madrax @ git+https://bitbucket.org/grogdrinker/madrax.git@bd247bdabd26c68c578c6da18b5c939e6bf847bf"]
 test = ["pytest"]
 
 [project.scripts]

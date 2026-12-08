@@ -1,16 +1,18 @@
-"""Extended Data Fig. 2: component ablations. Change in Pearson r vs the full model on each benchmark (mean of
-the ablation runs, seeds 42-45; values typed in from the ablation table). Error bars: +-1 seed SD of the full model on
-that set; open markers = change smaller than that SD.
+"""Extended Data Fig. 2: component ablations. Change in Pearson r vs the full model on each benchmark (mean over
+seeds 42-45 of the ablation runs, from results/tables/ablation_table.csv, written by tables/ablation_table.py).
+Error bars: +-1 seed SD of the full model on that set; open markers = change smaller than that SD.
 Usage: python ed_fig2_ablations.py <out_dir>"""
 import sys, numpy as np
 from ed_style import *
 from matplotlib.lines import Line2D
 OUT = sys.argv[1]
 SETS = ["MegaScale-S", "MegaScale-D", "FireProt-HF", "PTMUL-D"]
-FULL = {"MegaScale-S": (0.693, 0.005), "MegaScale-D": (0.529, 0.017), "FireProt-HF": (0.537, 0.019), "PTMUL-D": (0.380, 0.079)}
-ABL = {"No MadraX features": [0.563, 0.236, 0.380, 0.054], "Singles only": [0.685, 0.423, 0.515, 0.253],
-       "MadraX features only": [0.665, 0.511, 0.501, 0.289], "No physics module": [0.691, 0.504, 0.542, 0.391],
-       "No epistasis module": [0.693, 0.517, 0.538, 0.415]}
+import pandas as pd
+from paths import RESULTS
+_t = pd.read_csv(RESULTS / "tables" / "ablation_table.csv").set_index(["label", "set"])
+FULL = {s: (round(_t.loc[("Full model", s), "mean_r"], 3), round(_t.loc[("Full model", s), "sd_r"], 3)) for s in SETS}
+ABL = {n: [round(_t.loc[(n, s), "mean_r"], 3) for s in SETS]
+       for n in ["No MadraX features", "Singles only", "MadraX features only", "No physics module", "No epistasis module"]}
 COL = {"MegaScale-S": "#2B5C8F", "MegaScale-D": "#7B4397", "FireProt-HF": "#2A9D8F", "PTMUL-D": "#C0762B"}
 MK = {"MegaScale-S": "o", "MegaScale-D": "s", "FireProt-HF": "^", "PTMUL-D": "D"}
 fig = plt.figure(figsize=(120 * MM, 80 * MM)); ax = fig.add_axes([0.25, 0.33, 0.71, 0.60])

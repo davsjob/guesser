@@ -1,5 +1,5 @@
 #!/bin/bash
-#SBATCH --job-name=edlgnn_explain
+#SBATCH --job-name=guesser_explain
 #SBATCH --nodes=1
 #SBATCH --gpus-per-node=4
 #SBATCH -t 24:00:00

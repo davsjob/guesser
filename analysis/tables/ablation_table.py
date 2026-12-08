@@ -1,7 +1,7 @@
 """Supplementary Table S5 and Extended Data Fig. 2: component ablations.
 
 Pearson r of mu vs measured ddG (Forward rows) per seed for the full model and each of the 12 ablations
-(seeds 42-45; training commands in the README, "Ablations"), then mean and SD (ddof=1) over seeds, and the
+(seeds 42-45; options in the README, "Reproducing the paper"), then mean and SD (ddof=1) over seeds, and the
 change relative to the full model. The last column of Table S5 ("Fwd + rev") is mean(mu_fwd) + mean(mu_rev) on
 SSYM, with mu_rev the prediction on the reverse structure (SSYM-Rev); a perfectly antisymmetric model gives 0.
 Reads $GUESSER_DATA/ablations/<config>/<dataset>_predictions_S<seed>.csv.

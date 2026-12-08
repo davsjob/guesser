@@ -5,12 +5,11 @@ graphs; only names and comments were tidied.
 
 MadraX version. The training graphs were built with MadraX 0.0.5
 (bitbucket.org/grogdrinker/madrax, commit bd247bdabd26c68c578c6da18b5c939e6bf847bf), one
-mutant per call. Our fork (github.com/davsjob/madrax) gives the same energies when PDB
-parsing is in its legacy mode, which keeps every alternate-location atom as 0.0.5 did; its
-corrected default keeps one conformer per residue and changes the energies of structures
-with alternate locations (by up to ~12 kcal/mol per term on the Ssym/PTMUL-D examples).
-The model was trained on legacy-parsed features, so GUESSER always asks for legacy parsing
-(MADRAX_LEGACY_PARSING=1; MadraX 0.0.5 ignores the variable and parses that way anyway).
+mutant per call. MadraX 0.0.5 keeps every alternate-location atom of a residue; parsing one
+conformer per residue instead changes the energies of structures with alternate locations
+(by up to ~12 kcal/mol per term on the Ssym/PTMUL-D examples). The model was trained on
+features parsed the 0.0.5 way, so GUESSER sets MADRAX_LEGACY_PARSING=1 for MadraX versions
+that offer this switch (0.0.5 ignores the variable and parses that way anyway).
 """
 import os
 import warnings
@@ -58,7 +57,7 @@ def require_madrax():
         raise ImportError(
             "MadraX is required to build graphs from structures. Exact paper version (Python 3.10, any OS): "
             "pip install 'git+https://bitbucket.org/grogdrinker/madrax.git@bd247bdabd26c68c578c6da18b5c939e6bf847bf'; "
-            "see the README, 'Building graphs', for the faster fork.")
+            "see REPRODUCIBILITY.md, 'Building graphs'.")
 
 
 def run_madrax(coords, atnames, mutation_batch_list, device='cuda'):

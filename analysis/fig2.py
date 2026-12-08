@@ -35,6 +35,14 @@ def epistasis_numbers():
     for b in BINS:
         g = d[d.bin == b]
         K["bins"][b] = dict(n=len(g), n_site_pairs=int(g.pair.nunique()), rho=rho(g), rho_ci=boot(g, rho))
+    # partial Spearman controlling for ddG_A + ddG_B (Pearson r of OLS residuals of ranks), same site-pair bootstrap stream
+    def partial(g):
+        rx, ry, rz = (g[c].rank().values for c in ("E_pred", "E_exp", "add_exp"))
+        res = lambda a: a - np.polyval(np.polyfit(rz, a, 1), rz)  # noqa: E731
+        return np.corrcoef(res(rx), res(ry))[0, 1]
+    for b in BINS:
+        g = d[d.bin == b]
+        K["bins"][b].update(partial=partial(g), partial_ci=boot(g, partial))
     full, addp = lambda g: sp(g.true_ddg, g.pred_mu), lambda g: sp(g.true_ddg, g.add_pred)  # noqa: E731
     K["rank_full"], K["rank_add_pred"] = full(d), addp(d)
     P = pd.DataFrame([dict(pdb=p.replace(".pdb", ""), n=len(g), full=full(g), addsum=addp(g)) for p, g in d.groupby("pdb")])

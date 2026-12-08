@@ -13,6 +13,7 @@ import os
 from paths import AUDITS_OUT, PRED
 import glob, json, numpy as np, pandas as pd
 from scipy.stats import spearmanr
+_trapz = getattr(np, "trapezoid", None) or np.trapz  # np.trapz is deprecated in NumPy 2
 P = PRED
 OUT = str(AUDITS_OUT / "uq_measures_benchmarks") + "/"; os.makedirs(OUT, exist_ok=True)
 rng = np.random.default_rng(0)
@@ -35,7 +36,7 @@ def curve(order, e, fr):
 def auco(s, e):
     fr = np.linspace(1, 0.05, 20)
     c = curve(np.argsort(s), e, fr); o = curve(np.argsort(e), e, fr); r = np.full_like(fr, e.mean())
-    return np.trapz(c - o, fr[::-1]) / np.trapz(r - o, fr[::-1])
+    return _trapz(c - o, fr[::-1]) / _trapz(r - o, fr[::-1])
 
 def within(d, col, nmin=15):
     rs = [spearmanr(g[col], g.abs_err)[0] for _, g in d.groupby("pdb") if len(g) >= nmin]

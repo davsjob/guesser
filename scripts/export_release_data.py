@@ -21,13 +21,17 @@ Layout written (GUESSER_DATA):
     training_logs/guesser_S<seed>_{train.log,epoch_log.csv}  the eight released members
     graphs/<dataset>_r9.pt                           (optional) the graph pairs used for training and evaluation;
                                                      retraining from them skips MadraX
---link makes symlinks instead of copies (for a local check).
+--link makes symlinks instead of copies (for a local check). A source that does not exist is reported on stderr and
+skipped; the script then exits with status 1, unless --allow-missing is given. Colons in structure file names (73
+MegaScale designs such as EA:run1_0131_0001.pdb) are written as underscores (EA_run1_0131_0001.pdb), the spelling of the
+cluster inputs; no mutation table or prediction file refers to these structures.
 """
 import argparse
 import glob
 import os
 import re
 import shutil
+import sys
 
 # dataset: (tables, structure folder), relative to the cluster project root (as in its scripts/build_radius_graphs.py)
 MS = "spreadsheets/thermompnn_data/Megascale-{}-{}.xlsx"
@@ -56,7 +60,19 @@ ABLATIONS = {"clean_hero": "full", **{f"clean_{n}": n for n in (
     "radius_7", "radius_11", "radius_13", "radius_15")}}
 
 
+MISSING = []
+
+
+def pdb_name(path):
+    """Release name of a structure file: ':' is not allowed on Windows or in some zip tools."""
+    return os.path.basename(path).replace(":", "_")
+
+
 def put(src, dst, link):
+    if not os.path.exists(src):
+        print(f"WARNING: missing {src}", file=sys.stderr)
+        MISSING.append(src)
+        return
     os.makedirs(os.path.dirname(dst), exist_ok=True)
     if os.path.lexists(dst):
         os.remove(dst)
@@ -79,6 +95,7 @@ def main():
     ap.add_argument("--graphs", help="cluster data view with the r = 9 A graph caches (ablations/graphs_clean/r9)")
     ap.add_argument("--out", required=True)
     ap.add_argument("--link", action="store_true")
+    ap.add_argument("--allow-missing", action="store_true", help="exit 0 even if some sources do not exist")
     a = ap.parse_args()
 
     n = 0
@@ -97,10 +114,10 @@ def main():
     put(a.pdb_meta, os.path.join(a.out, "reference", "pdb_metadata_cache.json"), a.link)
     pdbs = sorted(glob.glob(os.path.join(a.megascale_pdb, "*.pdb")))
     for p in pdbs:
-        put(p, os.path.join(a.out, "pdb", "megascale", os.path.basename(p)), a.link)
+        put(p, os.path.join(a.out, "pdb", "megascale", pdb_name(p)), a.link)
     print(f"{len(pdbs)} MegaScale PDBs")
     for p in a.pdb_checks:
-        put(p, os.path.join(a.out, "reference", "pdb_checks", os.path.basename(p).lower()), a.link)
+        put(p, os.path.join(a.out, "reference", "pdb_checks", pdb_name(p).lower()), a.link)
 
     if a.inputs:
         for ds, (tables, pdb_dir) in INPUTS.items():
@@ -109,8 +126,8 @@ def main():
             dst = os.path.join(a.out, "inputs", "megascale_pdb" if pdb_dir == "pdb" else os.path.join(ds, "pdb"))
             files = sorted(f for f in glob.glob(os.path.join(a.inputs, pdb_dir, "*")) if f.endswith(".pdb"))
             for f in files:
-                if not os.path.exists(os.path.join(dst, os.path.basename(f))):
-                    put(f, os.path.join(dst, os.path.basename(f)), a.link)
+                if not os.path.lexists(os.path.join(dst, pdb_name(f))):
+                    put(f, os.path.join(dst, pdb_name(f)), a.link)
             print(f"inputs {ds}: {len(tables)} table(s), {len(files)} structures")
     if a.ablation_runs:
         for run, name in ABLATIONS.items():
@@ -132,6 +149,9 @@ def main():
             else:
                 print(f"WARNING: no graph cache {f}")
         print("graph caches")
+    print(f"{len(MISSING)} missing source file(s)")
+    if MISSING and not a.allow_missing:
+        sys.exit(1)
 
 if __name__ == "__main__":
     main()

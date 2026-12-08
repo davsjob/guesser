@@ -50,8 +50,8 @@ SAME_META = ['feature_names', 'n_steps', 'precision', 'cutoff', 'model_kwargs', 
              'n_mutations', 'code_md5']
 
 
-def parse_args(argv=None):
-    p = argparse.ArgumentParser(description="Merge per-seed explanations into the ensemble")
+def parse_args(argv=None, prog=None):
+    p = argparse.ArgumentParser(prog=prog, description="Merge per-seed explanations into the ensemble")
     p.add_argument("--seed_files", nargs='+', required=True, help="Per-seed *_raw_data.pt (globs ok)")
     p.add_argument("--out_prefix", required=True)
     p.add_argument("--expected_seeds", type=int, default=8)
@@ -92,8 +92,8 @@ def load_seeds(patterns, expected):
     return files, seeds
 
 
-def main(argv=None):
-    args = parse_args(argv)
+def main(argv=None, prog=None):
+    args = parse_args(argv, prog)
     files, seeds = load_seeds(args.seed_files, args.expected_seeds)
     s0 = seeds[0]
     M, N = len(seeds), s0['n_mutations']

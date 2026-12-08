@@ -186,8 +186,8 @@ data set as used, and the graph pairs (layout in
 GUESSER_DATA=/path/to/data bash analysis/run_all.sh
 ```
 
-This writes the paper's figures and Table 1 to `results/paper/` (`Figure_1` … `Figure_5`,
-`Extended_Data_Figure_1` … `Extended_Data_Figure_6`, `Table_1`), with the intermediate tables
+This writes the paper's figures and tables to `results/paper/` (`Figure_1` … `Figure_5`,
+`Extended_Data_Figure_1` … `Extended_Data_Figure_6`, `Table_1`, `Supplementary_Table_S3/S5/S6`), with the intermediate tables
 and key numbers of each analysis in `results/`.
 
 | in the paper | script (in `analysis/`) |

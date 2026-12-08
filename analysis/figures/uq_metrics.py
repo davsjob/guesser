@@ -1,12 +1,13 @@
 """AUCO (normalised: oracle 0, random 1) and ENCE for sigma_intra and sigma_e; s* fitted on validation (Gaussian NLL, closed form)."""
 import numpy as np, pandas as pd, json
+_trapz = getattr(np, "trapezoid", None) or np.trapz  # np.trapz is deprecated in NumPy 2
 t = pd.read_csv("data/mega_test_uq.csv"); v = pd.read_csv("data/mega_val_uq.csv")
 def curve(order, e, fr):
     n = len(e); return np.array([e[order[: max(1, int(round(f * n)))]].mean() for f in fr])
 def auco(s, e):
     e = np.abs(e); fr = np.linspace(1, 0.05, 20)
     c = curve(np.argsort(s), e, fr); o = curve(np.argsort(e), e, fr); r = np.full_like(fr, e.mean())
-    return np.trapz(c - o, fr[::-1]) / np.trapz(r - o, fr[::-1])
+    return _trapz(c - o, fr[::-1]) / _trapz(r - o, fr[::-1])
 def ence(s, e, K=10):
     q = pd.qcut(s, K, labels=False, duplicates="drop"); return np.mean([abs(np.sqrt(np.mean(s[q == k]**2)) - np.sqrt(np.mean(e[q == k]**2))) / np.sqrt(np.mean(s[q == k]**2)) for k in np.unique(q)])
 out = {}

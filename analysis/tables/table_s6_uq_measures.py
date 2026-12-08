@@ -20,6 +20,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from scipy.stats import spearmanr
+_trapz = getattr(np, "trapezoid", None) or np.trapz  # np.trapz is deprecated in NumPy 2
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from paths import PRED, RESULTS  # noqa: E402
@@ -58,7 +59,7 @@ def curve(order, e, fr):
 def auco(s, e):
     fr = np.linspace(1, 0.05, 20)
     c, o, r = curve(np.argsort(s), e, fr), curve(np.argsort(e), e, fr), np.full_like(fr, e.mean())
-    return np.trapz(c - o, fr[::-1]) / np.trapz(r - o, fr[::-1])
+    return _trapz(c - o, fr[::-1]) / _trapz(r - o, fr[::-1])
 
 
 def ence(d):

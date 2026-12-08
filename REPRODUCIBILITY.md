@@ -31,8 +31,9 @@ deposit. Checks marked ✓ were run before release (December 2026).
   the SSYM fwd + rev column are recomputed from the deposited ablation predictions
   (`analysis/tables/ablation_table.py`) and match the paper in every cell.
 - ✓ **Supplementary Table S6.** AUCO, ρ, ENCE and r_50% on all six benchmarks are recomputed from the
-  released predictions (`analysis/tables/table_s6_uq_measures.py`) and match the paper in every cell,
-  including which bootstrap CIs exclude zero.
+  released predictions (`analysis/tables/table_s6_uq_measures.py`) and match the paper in every cell
+  except one rounding difference (S669 ρ(σ_e, |error|) is 0.18497 (0.18 to two decimals); the paper shows
+  0.19), including which bootstrap CIs exclude zero.
 
 ## Things to know
 

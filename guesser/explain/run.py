@@ -42,8 +42,8 @@ PRED_KEYS = ['mu', 'gamma_phys', 'gamma_base', 'gamma_epi', 'v', 'alpha', 'beta'
 CORE_FILES = ['explain/run.py', 'explain/core.py', 'explain/residue_mapping.py', 'model.py']
 
 
-def parse_args(argv=None):
-    p = argparse.ArgumentParser(description="Per-seed IG explainer (v2)")
+def parse_args(argv=None, prog=None):
+    p = argparse.ArgumentParser(prog=prog, description="Per-seed IG explainer (v2)")
     p.add_argument("--dataset", required=True, help="Cached PyG dataset (.pt)")
     p.add_argument("--weight_file", required=True, help="One ensemble checkpoint, e.g. weights/guesser_S42.pt")
     p.add_argument("--seed", type=int, required=True)
@@ -70,8 +70,8 @@ def parse_args(argv=None):
     return p.parse_args(argv)
 
 
-def main(argv=None):
-    args = parse_args(argv)
+def main(argv=None, prog=None):
+    args = parse_args(argv, prog)
     t0 = time.time()
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
     here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

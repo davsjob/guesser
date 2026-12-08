@@ -92,6 +92,10 @@ step "5. Table 1 and the paper items under their paper names"
 $PY "$HERE/tables/table1_benchmarks.py"                 # Table 1 (GUESSER columns) and the per-assay DMS table
 P="$RES/paper"; mkdir -p "$P"
 cp "$RES/tables/table1_benchmarks.csv" "$P/Table_1.csv"
+for t in s3_dms s5_ablations s6_uq_measures; do        # Supplementary Tables S3, S5, S6
+    s=$(echo "${t%%_*}" | tr s S)
+    if [ -f "$RES/tables/table_$t.csv" ]; then cp "$RES/tables/table_$t.csv" "$P/Supplementary_Table_$s.csv"; fi
+done
 n=1
 for f in fig1_overview fig2_accuracy_epistasis fig3_calibration_rejection fig4_variant_protein_position fig5_rules; do
     for e in pdf png; do cp "$RES/figures/$f.$e" "$P/Figure_$n.$e"; done; n=$((n + 1))
@@ -102,4 +106,4 @@ for f in ed_fig1_additivity ed_fig2_ablations ed_fig3_sigma_vs_ensemble_sd ed_fi
     for e in pdf png; do cp "$RES/figures/extended_data/$f.$e" "$P/Extended_Data_Figure_$n.$e"; done; n=$((n + 1))
 done
 [ -f "$RES/figures/fig1_overview.pptx" ] && cp "$RES/figures/fig1_overview.pptx" "$P/Figure_1.pptx"
-echo; echo "done: results in $RES (paper figures and Table 1 in $RES/paper; text-overlap check in $RES/figures/data/overlap_report.json)"
+echo; echo "done: results in $RES (paper figures and tables in $RES/paper; text-overlap check in $RES/figures/data/overlap_report.json)"

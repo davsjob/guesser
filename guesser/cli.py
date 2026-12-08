@@ -149,12 +149,12 @@ def main(argv=None):
 
     for name, module in (("explain", "run"), ("merge-explanations", "merge")):
         e = sub.add_parser(name, add_help=False, help=f"see python -m guesser.explain.{module} --help")
-        e.set_defaults(func=None, module=module)
+        e.set_defaults(func=None, module=module, prog=f"{p.prog} {name}")
 
     args, rest = p.parse_known_args(argv)
     if args.func is None:
         from importlib import import_module
-        return import_module(f"guesser.explain.{args.module}").main(rest)
+        return import_module(f"guesser.explain.{args.module}").main(rest, prog=args.prog)
     if rest:
         p.error(f"unrecognized arguments: {' '.join(rest)}")
     args.func(args)

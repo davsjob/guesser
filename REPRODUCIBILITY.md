@@ -36,9 +36,11 @@ deposit. Checks marked ✓ were run before release (December 2026).
 
 ## Things to know
 
-- **Retraining order.** Mini-batch shuffling follows the order of the training list. The deposited
-  graph files are in training order; a rebuilt list is sorted by structure and table row instead,
-  which gives an equally valid but different run.
+- **Retraining order.** Mini-batch shuffling follows the order of the training list. A rebuilt list
+  is grouped by structure, while the released members were trained in the order of the original
+  cluster cache. `guesser train --order $GUESSER_DATA/order/megascale_train_order.csv` restores that
+  order (`guesser/order.py`; repeated measurements of one mutation are matched by their ΔΔG).
+  Without it the run is equally valid but draws different batches.
 - **GPU nondeterminism.** A retrained member agrees with the released one to within seed-level
   variation, not bit for bit.
 - **Coordinate noise.** The training code has a Cα-coordinate noise option (`coord_noise_sigma`,

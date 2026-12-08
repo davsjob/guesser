@@ -52,7 +52,12 @@ def cmd_train(args):
                  if getattr(args, f.name, None) is not None}
     cfg = TrainConfig(**overrides)
     name = args.name or f"model_S{cfg.seed}"
-    best = train(_load_graphs(args.train), _load_graphs(args.val), cfg, out_dir=args.out_dir, name=name,
+    train_graphs = _load_graphs(args.train)
+    if args.order:
+        from .order import reorder
+        train_graphs = reorder(train_graphs, args.order)
+        print(f"training graphs put in the order of {args.order}")
+    best = train(train_graphs, _load_graphs(args.val), cfg, out_dir=args.out_dir, name=name,
                  device=args.device)
     print(f"best checkpoint: {best}")
 
@@ -118,6 +123,9 @@ def main(argv=None):
     t.add_argument("--out-dir", default=".")
     t.add_argument("--name", default=None)
     t.add_argument("--device", default=None)
+    t.add_argument("--order", default=None,
+                   help="order file (pdb, mutation, occurrence, ddg) to train in; "
+                        "data/order/megascale_train_order.csv reproduces the released members' order")
     from .training import TrainConfig
     for f in dataclasses.fields(TrainConfig):
         kind = {"int": int, "float": float, "str": str, "bool": lambda s: s.lower() in ("1", "true", "yes")}[f.type if isinstance(f.type, str) else f.type.__name__]

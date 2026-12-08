@@ -135,8 +135,9 @@ The defaults equal the command that trained the released members on the cluster
 --batch_size 128 --edl_lambda_reg 0.05 --edl_fix_mode A --double_weight 1.0 --alpha_mode unbounded
 --standardize_targets none --lambda_antisym 1.0`). On the same graphs and seed, `guesser train` and
 that code give bit-identical checkpoints on a CPU with one thread. The shuffling depends on the
-order of the training list, so start from the deposited graph files (`graphs/` in the data
-folder, in training order) to retrain the released members. GPU training is in general not bit-exact
+order of the training list, and `build-graphs` writes graphs grouped by structure, so pass the
+deposited order file (`--order $GUESSER_DATA/order/megascale_train_order.csv`) to train in the
+released members' order. GPU training is in general not bit-exact
 from run to run, so expect a retrained member to agree with the released one to within
 seed-level variation rather than exactly.
 
@@ -144,10 +145,10 @@ seed-level variation rather than exactly.
 # graphs from the deposited inputs (needs MadraX; a sharded version is in scripts/slurm/build_graphs.sbatch)
 guesser build-graphs --table $GUESSER_DATA/inputs/megascale_train/Megascale-S-train.xlsx \
     $GUESSER_DATA/inputs/megascale_train/Megascale-D-train.xlsx --pdb-dir $GUESSER_DATA/inputs/megascale_pdb --out graphs/train.pt
-# ... or use the deposited graphs: $GUESSER_DATA/graphs/megascale_train_r9.pt, megascale_val_r9.pt
+# (same for megascale_val -> graphs/val.pt and each benchmark)
 
-# one ensemble member (scripts/slurm/train_ensemble.sbatch trains all eight)
-guesser train --train $GUESSER_DATA/graphs/megascale_train_r9.pt --val $GUESSER_DATA/graphs/megascale_val_r9.pt \
+# one ensemble member in the released members' training order (scripts/slurm/train_ensemble.sbatch trains all eight)
+guesser train --train graphs/train.pt --val graphs/val.pt --order $GUESSER_DATA/order/megascale_train_order.csv \
     --seed 42 --out-dir runs/ --name guesser_S42
 
 # per-member prediction files in the layout the analysis reads (all benchmarks: see the script)

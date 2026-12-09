@@ -15,7 +15,7 @@ authors:
     given-names: Hugo
 preferred-citation:
   type: article
-  title: "Biophysically grounded uncertainty and attribution for mutational protein stability"
+  title: "Evidential Graph Neural Networks for Explainable and Uncertainty-Aware Thermostability Prediction"
   authors:
     - family-names: Sjöberg
       given-names: David

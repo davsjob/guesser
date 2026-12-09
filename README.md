@@ -8,8 +8,8 @@ prediction its own uncertainty, and explains both with integrated gradients that
 the structure. This repository holds the code, the eight trained ensemble members, a command-line
 tool, a quickstart notebook, and the analysis behind every figure and table of the paper:
 
-> D. Sjöberg, L. Koenekoop, J. Åqvist, H. Gutiérrez-de-Terán. *Biophysically grounded
-> uncertainty and attribution for mutational protein stability.*
+> D. Sjöberg, L. Koenekoop, J. Åqvist, H. Gutiérrez-de-Terán. *Evidential Graph Neural
+> Networks for Explainable and Uncertainty-Aware Thermostability Prediction.*
 
 Sign convention: ΔΔG > 0 is destabilizing (kcal mol⁻¹).
 
